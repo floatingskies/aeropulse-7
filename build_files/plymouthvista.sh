@@ -24,8 +24,8 @@ DRACUT_CONF='\nomit_dracutmodules+=" plymouth "'
 
 printf "$DRACUT_CONF" > "$DRACUT_CONF_LOCATION"
 
-/usr/bin/dracut --force --regenerate-all --verbose
-
+# bootc ships the initramfs in /lib/modules, the host side /boot image is
+# generated on the machine itself, so only build the one that lands in the image
 KERNEL_VERSION=$(ls /lib/modules | grep fc)
 
 /usr/bin/dracut --no-hostonly --kver "${KERNEL_VERSION}" --reproducible -v --add ostree -f "/lib/modules/${KERNEL_VERSION}/initramfs.img"

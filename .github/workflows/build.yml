@@ -55,6 +55,10 @@ jobs:
   build_push_main:
     name: Build and push (kinoite-7)  
     needs: prepare_env  
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
     uses: ./.github/workflows/build-img.yml
     secrets: inherit
     with:
@@ -64,6 +68,10 @@ jobs:
   build_push_gamer:
     name: Build and push (kinoite-7-gamer)  
     needs: prepare_env  
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
     uses: ./.github/workflows/build-img.yml
     secrets: inherit
     with:
@@ -73,6 +81,10 @@ jobs:
   build_push_nvidia:
      name: Build and push (kinoite-7-nvidia)  
      needs: prepare_env  
+     permissions:
+      contents: read
+      packages: write
+      id-token: write
      uses: ./.github/workflows/build-img.yml
      secrets: inherit
      with:
@@ -82,6 +94,10 @@ jobs:
   build_push_gamer_nvidia:
      name: Build and push (kinoite-7-gamer-nvidia)  
      needs: prepare_env  
+     permissions:
+      contents: read
+      packages: write
+      id-token: write
      uses: ./.github/workflows/build-img.yml
      secrets: inherit
      with:
@@ -91,6 +107,10 @@ jobs:
   build_push_macbook:
      name: Build and push (kinoite-7-macbook)  
      needs: prepare_env  
+     permissions:
+      contents: read
+      packages: write
+      id-token: write
      uses: ./.github/workflows/build-img.yml
      secrets: inherit
      with:

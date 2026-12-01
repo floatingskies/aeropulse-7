@@ -1,5 +1,5 @@
 [Unit]
-Description=Initalize Kinoite 7 for new user, if necessary
+Description=Initialize Aeropulse 7 for new user, if necessary
 
 [Service]
 Type=oneshot

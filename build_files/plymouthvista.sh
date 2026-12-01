@@ -11,7 +11,7 @@ sed -i "s/vista\";/7\";/g" src/plymouth_config.sp
 sed -i "s/UseLegacyBootScreen = 1/UseLegacyBootScreen = 0/g" src/plymouth_config.sp
 sed -i "s/UseShadow = 0/UseShadow = 1/g" src/plymouth_config.sp
 sed -i "s/BootSlowdown = 0/BootSlowdown = 10/g" src/plymouth_config.sp
-sed -i "s/Starting Windows/Starting Kinoite/g" src/plymouth_config.sp
+sed -i "s/Starting Windows/Starting Aeropulse/g" src/plymouth_config.sp
 sed -i "s/Microsoft Corporation/Fedora Community/g" src/plymouth_config.sp
 
 chmod +x {compile,install,omitPlymouth}.sh

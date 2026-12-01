@@ -14,7 +14,7 @@ fi
 rm /etc/profile.d/user-motd
 rm /usr/libexec/ublue-motd
 
-echo "kinoite7" >> /etc/hostname
+echo "aeropulse7" >> /etc/hostname
 
 cat > /usr/share/kin7/image-info.json <<EOF
 {

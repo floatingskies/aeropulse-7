@@ -1,9 +1,12 @@
 > [!NOTE]  
 > **This project is NOT affiliated with Microsoft or Windows; We do not claim ownership to any of the assets included.**
-# 🪟🐧 Kinoite 7 (or Kin7)
+# 🪟🐧 Aeropulse 7
 
 ### An OCI image that layers [AeroThemePlasma](https://gitgud.io/aeroshell/atp/aerothemeplasma/) on top of Fedora Kinoite
-![Kinoite 7 Preview](https://github.com/skullbite/kinoite-7/blob/main/repo_files/Preview.png?raw=true)
+
+Aeropulse 7 is this project's build of [Kinoite 7](https://github.com/skullbite/kinoite-7). The OS name, the About panel, the hostname (`aeropulse7`) and the boot screen say Aeropulse 7, the base is still Kinoite 7 on Fedora Kinoite.
+
+![Aeropulse 7 Preview](https://github.com/skullbite/kinoite-7/blob/main/repo_files/Preview.png?raw=true)
 
 ## Features
 - Desktop + Gamer editions! (See install)
@@ -81,6 +84,14 @@ sudo bootc switch ghcr.io/skullbite/kinoite-7-macbook:latest
 
 ### Neither of these?
 Currently there is no ISO to install Kinoite 7 with. Install [Fedora Kinoite](https://fedoraproject.org/atomic-desktops/kinoite/download/), and [rebase](#coming-from-fedora-kinoite-or-a-derivative-bazzite-kde-aurora-etc) to Kinoite 7 afterwards.
+
+## Verify the image
+Builds are signed with Aeropulse 7's own cosign key, generated without a passphrase and separate from the upstream Universal Blue / Kinoite 7 key. The public half is `cosign.pub` in this repo and ships in the image:
+
+```sh
+cosign verify --key https://raw.githubusercontent.com/arikcnovais/aeroium/main/cosign.pub \
+  ghcr.io/arikcnovais/kinoite-7:latest
+```
 
 ## Credits
 - Universal Blue: [Bootc Image Template](https://github.com/ublue-os/image-template), [Bazzite-Deck](https://github.com/ublue-os/bazzite) image, and [Kinoite](https://github.com/ublue-os/main) image

@@ -136,7 +136,7 @@ _motd:
    STATUS_TIP=""
    if [[ $IMAGE_NAME != "ostree-image-signed"* ]]; then
        STATUS="{{ RED }}Unhealthy {{NORMAL}}"
-       STATUS_TIP="{{ BOLD }}󰅏 It appears you are on an unsigned version of Kinoite 7. Run '7just rebase-to-signed' to fix this. {{ NORMAL }}"
+       STATUS_TIP="{{ BOLD }}󰅏 It appears you are on an unsigned version of Aeropulse 7. Run '7just rebase-to-signed' to fix this. {{ NORMAL }}"
    fi
 
    # THE_ONLY_CMD="{{ YELLOW + BOLD }}7just --choose{{ NORMAL }}"

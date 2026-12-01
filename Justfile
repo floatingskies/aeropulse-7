@@ -104,6 +104,10 @@ build $target_image=image_name $tag=default_tag:
         CONTAINERFILE="Containerfile.nvidia"
     fi
 
+    if [[ $target_image == *-macbook ]]; then
+        CONTAINERFILE="Containerfile.macbook"
+    fi
+
     BUILD_ARGS=()
     LABELS=()
     if [[ -z "$(git status -s)" ]]; then

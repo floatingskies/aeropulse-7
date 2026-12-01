@@ -87,3 +87,12 @@ jobs:
      with:
       image-name: ${{ needs.prepare_env.outputs.base_image_name }}-gamer-nvidia
       default-tag: ${{ needs.prepare_env.outputs.default_tag }}
+
+  build_push_macbook:
+     name: Build and push (kinoite-7-macbook)  
+     needs: prepare_env  
+     uses: ./.github/workflows/build-img.yml
+     secrets: inherit
+     with:
+      image-name: ${{ needs.prepare_env.outputs.base_image_name }}-macbook
+      default-tag: ${{ needs.prepare_env.outputs.default_tag }}

@@ -7,7 +7,11 @@
 
 ## Features
 - Desktop + Gamer editions! (See install)
-- Wallpapers from Windows 7
+- Wallpapers from Windows XP, Vista, Longhorn and 7, plus a 2009-2014 nostalgia pack
+- Comic Sans MS as the default UI font, with Comic Relief and Comic Mono included (Comic Mono in the terminal)
+- Windows 7 boot animation, or the [PSLinux](https://github.com/MrE8065/PSLinux) PS1 boot animation (`7just set-boot-screen`)
+- A 2009-2014 nostalgia pack (Solitaire, Minesweeper, Mahjongg, Audacious, Pidgin...)
+- MacBook Air (2012 - 2017) edition, with Wi-Fi/camera/suspend fixes (See install)
 - Immersive recreations of Windows 7 apps (WIP)
 
 ## Install
@@ -37,6 +41,14 @@ rpm-ostree rebase ostree-image-signed:docker://ghcr.io/skullbite/kinoite-7-gamer
 ```sh
 rpm-ostree rebase ostree-image-signed:docker://ghcr.io/skullbite/kinoite-7-gamer-nvidia:latest 
 ```
+
+##### MacBook Air (2012 - 2017)
+```sh
+rpm-ostree rebase ostree-image-signed:docker://ghcr.io/skullbite/kinoite-7-macbook:latest 
+```
+
+> [!NOTE]
+> This edition adds the Broadcom Wi-Fi driver, the FaceTime HD camera driver, and fixes for the flickering panel and suspend. The camera still needs its firmware, which has to be extracted from a macOS install (`akmod-facetimehd` only builds the driver, the firmware can't be shipped).
 ----
 #### Coming from another bootc OS:
 > [!NOTE]
@@ -60,6 +72,11 @@ sudo bootc switch ghcr.io/skullbite/kinoite-7-gamer:latest
 ```sh
 sudo bootc switch ghcr.io/skullbite/kinoite-7-gamer-nvidia:latest
 ```
+
+##### MacBook Air (2012 - 2017)
+```sh
+sudo bootc switch ghcr.io/skullbite/kinoite-7-macbook:latest
+```
 ---
 
 ### Neither of these?
@@ -73,7 +90,10 @@ Currently there is no ISO to install Kinoite 7 with. Install [Fedora Kinoite](ht
 - ActuallyAridan: [Task Manager Recreation](https://github.com/actuallyaridan/linux-taskmgr), [File Explorer Recreation](https://github.com/actuallyaridan/linux-explorer)
 - Albert Tomanek: Aero [Dolphin](https://gitgud.io/atmk/dolphin-aero)/[GwenView](https://gitgud.io/atmk/dolphin-gwenview)
 - Shiny Lisan: Assisted in setting a default wallpaper for the OS
-- Frutiger Aero Archive: [W7 Wallpapers](https://frutigeraeroarchive.org/wallpapers/windows_7)
+- Frutiger Aero Archive: [W7](https://frutigeraeroarchive.org/wallpapers/windows_7), [XP](https://frutigeraeroarchive.org/wallpapers/windows_xp), [Vista](https://frutigeraeroarchive.org/wallpapers/windows_vista), [Longhorn](https://frutigeraeroarchive.org/wallpapers/windows_vista_beta) and [Microsoft](https://frutigeraeroarchive.org/wallpapers/microsoft) wallpapers
+- MrE8065: [PSLinux (PS1 boot screen)](https://github.com/MrE8065/PSLinux)
+- Jeff Davis / Loudifier: [Comic Relief](https://github.com/loudifier/Comic-Relief)
+- dtinth: [Comic Mono](https://github.com/dtinth/comic-mono-font)
 - CachyOS: Two extra [wallpapers](https://github.com/CachyOS/cachyos-wallpapers) (wave, wave2-dark)
 - WinBlues 7: Doing this idea first
 

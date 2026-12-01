@@ -41,6 +41,27 @@ toggle-win7-ps1:
         echo "{{ GREEN + BOLD }}Command Prompt PS1 enabled. Open a new terminal to see changes.{{ NORMAL }}"
     fi
 
+set-boot-screen $option="choose":
+    #!/bin/bash
+    set -e pipefail
+
+    THEME_DIR="/usr/share/plymouth/themes"
+    OPTIONS=($(ls "$THEME_DIR"))
+
+    if [[ $option == "choose" ]]; then
+        echo -e "Choose a boot screen.\nPlymouthVista = Windows 7 boot animation (default)\npslinux = PS1 style boot animation"
+        option=$(gum choose $OPTIONS)
+    fi
+
+    if [[ ! -d "$THEME_DIR/$option" ]]; then
+        echo "Invalid option '$option':"
+        echo $OPTIONS
+        exit 1
+    fi
+
+    sudo plymouth-set-default-theme -R "$option"
+    echo "{{ GREEN + BOLD }}Boot screen set to '$option'. Reboot to see it.{{ NORMAL }}"
+
 toggle-fastfetch-alias:
     #!/bin/bash
     set -e pipefail

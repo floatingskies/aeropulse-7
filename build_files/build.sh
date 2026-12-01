@@ -17,6 +17,14 @@ cd /ctx
 ./atp.sh
 ./extras.sh
 ./plymouthvista.sh
+./plymouth-ps1.sh
+./nostalgia.sh
+
+# MacBook Air (2012 - 2017) edition, see Containerfile.macbook
+if [[ ${MACBOOK:-0} == "1" ]]; then
+    ./macbook.sh
+fi
+
 ./os-release.py
 ./finalize.sh
 

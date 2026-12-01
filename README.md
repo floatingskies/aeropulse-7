@@ -51,7 +51,7 @@ rpm-ostree rebase ostree-image-signed:docker://ghcr.io/skullbite/kinoite-7-macbo
 ```
 
 > [!NOTE]
-> This edition adds the Broadcom Wi-Fi driver, the FaceTime HD camera driver, and fixes for the flickering panel and suspend. The camera still needs its firmware, which has to be extracted from a macOS install (`akmod-facetimehd` only builds the driver, the firmware can't be shipped).
+> This edition adds the Broadcom Wi-Fi driver, the FaceTime HD camera driver (when RPM Fusion ships `akmod-facetimehd` for the release), and fixes for the flickering panel and suspend. The camera still needs its firmware, which has to be extracted from a macOS install (`akmod-facetimehd` only builds the driver, the firmware can't be shipped).
 ----
 #### Coming from another bootc OS:
 > [!NOTE]

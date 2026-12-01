@@ -12,12 +12,17 @@ FEDORA_VERSION=$(rpm -E %fedora)
 # FaceTime HD camera, which only live in RPM Fusion.
 
 # ublue images usually have RPM Fusion already, this only enables it if not
-if ! dnf install -y akmod-wl akmod-facetimehd; then
+if ! dnf install -y akmod-wl; then
     dnf install -y \
         "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA_VERSION}.noarch.rpm" \
         "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${FEDORA_VERSION}.noarch.rpm"
-    dnf install -y akmod-wl akmod-facetimehd
+    dnf install -y akmod-wl
 fi
+
+# RPM Fusion does not ship the camera akmod for every release, and its firmware
+# can't be shipped either way, so a missing akmod must not break the image
+dnf install -y akmod-facetimehd || \
+    echo "akmod-facetimehd is not available for Fedora ${FEDORA_VERSION}, skipping the camera driver"
 
 # akmods builds the modules on first boot, which needs the kernel headers
 dnf install -y akmods kmodtool kernel-devel-matched

@@ -1,0 +1,50 @@
+#!/bin/bash
+
+# Firewall state for the Control Panel on Fedora. The panel was written against
+# ufw's configuration files; this reports firewalld in the same shape so its
+# Firewall page has real data. KEY=value lines, read by the page's parser.
+
+set -uo pipefail
+
+enabled=no
+if [[ $(firewall-cmd --state 2>/dev/null) == running ]]; then
+    enabled=yes
+fi
+
+zone=$(firewall-cmd --get-default-zone 2>/dev/null) || zone=""
+
+# firewalld's log-denied replaces ufw's LOGLEVEL; the page only distinguishes
+# "off" from everything else, so anything that logs maps to ufw's "low".
+loglevel=off
+case $(firewall-cmd --get-log-denied 2>/dev/null) in
+    ""|off) loglevel=off ;;
+    *)      loglevel=low ;;
+esac
+
+# A zone's target is the catch-all policy for traffic it did not classify. The
+# default target means "only the listed services are reachable", which is the
+# Windows-like blocked-by-default reading, so it maps to DROP.
+target=$(firewall-cmd --zone="${zone:-public}" --get-target 2>/dev/null) || target=""
+case $target in
+    ACCEPT) input=ACCEPT ;;
+    REJECT) input=REJECT ;;
+    *)      input=DROP ;;
+esac
+
+# Count what the user has allowed: services, ports and rich rules in the
+# default zone, which is what the page's "rules" figure stands for.
+rules=$(firewall-cmd --zone="${zone:-public}" --list-all 2>/dev/null \
+    | awk -F': *' '$1 ~ /^(services|ports|rich rules)$/ {
+          n = split($2, a, /[ ,]+/)
+          for (i = 1; i <= n; i++) if (a[i] != "") total++
+      } END { print total + 0 }')
+
+name=$(LC_ALL=C nmcli -t -f NAME connection show --active 2>/dev/null | head -1)
+[[ -n $name ]] || name="Network"
+
+printf 'ENABLED=%s\n' "$enabled"
+printf 'LOGLEVEL=%s\n' "$loglevel"
+printf 'INPUT_POLICY=%s\n' "$input"
+printf 'OUTPUT_POLICY=ACCEPT\n'
+printf 'RULES=%s\n' "${rules:-0}"
+printf 'NETWORK=%s\n' "$name"

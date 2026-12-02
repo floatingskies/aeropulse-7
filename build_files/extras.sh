@@ -51,6 +51,17 @@ cd /tmp
 clone --depth 1 https://gitgud.io/Gamer95875/Windows-7-Better.git
 mv Windows-7-Better /usr/share/themes
 
+# Control Panel: the Windows 7 Control Panel rebuilt in Qt6. It was written for
+# Arch, so the patch points its package and firewall lookups at the image's
+# kin7-pacman / kin7-firewall helpers (rpm, rpm-ostree and firewalld under the
+# hood). Pinned to the commit the patch was made against.
+clone https://github.com/actuallyaridan/linux-control.git
+cd linux-control
+git checkout 280a1bd
+git apply /ctx/patches/linux-control-kin7.patch
+build-and-install
+cd /tmp
+
 
 # git clone https://gitgud.io/atmk/app-store.git
 # cd app-store

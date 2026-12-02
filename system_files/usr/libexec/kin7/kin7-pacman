@@ -1,0 +1,195 @@
+#!/bin/bash
+
+# Answers the handful of pacman queries the Control Panel makes. Fedora is an
+# rpm system on a bootc image, so there is no pacman: packages come from rpm,
+# and anything the user added on top of the image is a layered deployment
+# handled by rpm-ostree. Output keeps pacman's own shapes, so the panel parses
+# it unchanged.
+
+set -uo pipefail
+
+rpm-q () { rpm -q "$@"; }
+
+# Packages that ship a .desktop entry: the equivalent of "programs" in
+# Programs and Features. One rpm pass over the file list, filtered in awk.
+desktop_packages () {
+    rpm -qa --filesbypkg 2>/dev/null \
+        | awk '$2 ~ /^\/usr\/share\/applications\/.*\.desktop$/ {print $1}' \
+        | sort -u
+}
+
+# Layers added with "rpm-ostree install" / "bootc install" (the Fedora cousins
+# of pacman's foreign packages).
+layered_packages () {
+    local json
+    json=$(rpm-ostree status --json 2>/dev/null) || return 0
+    if command -v jq >/dev/null 2>&1; then
+        printf '%s' "$json" | jq -r '
+            .deployments[] | select(.booted)
+            | ((."requested-packages" // []) + (."requested-local-packages" // []))[]
+        ' 2>/dev/null
+    else
+        printf '%s' "$json" | tr -d '\n' \
+            | grep -o '"requested-packages":\[[^]]*\]' | head -1 \
+            | grep -o '"[^"]*"' | tr -d '"' | grep -v 'requested-packages'
+    fi
+}
+
+booted_version () {
+    rpm-ostree status 2>/dev/null \
+        | awk '/^●/{booted=1} booted && /^ *Version:/{print $2; exit}'
+}
+
+format_size () {
+    awk -v b="${1:-0}" 'BEGIN{
+        if (b >= 1073741824)     printf "%.2f GiB", b / 1073741824;
+        else if (b >= 1048576)   printf "%.2f MiB", b / 1048576;
+        else if (b >= 1024)      printf "%.2f KiB", b / 1024;
+        else                     printf "%d B", b;
+    }'
+}
+
+# Name/version/size/vendor/summary for a list of packages, one line each.
+package_facts () {
+    (( $# )) || return 0
+    rpm -q --qf '%{NAME}\t%{VERSION}-%{RELEASE}\t%{SIZE}\t%{INSTALLTIME}\t%{VENDOR}\t%{SUMMARY}\n' \
+        "$@" 2>/dev/null
+}
+
+# -Qei: the key/value blocks pacman prints for every installed package.
+query_installed () {
+    local pkgs
+    pkgs=$( { desktop_packages; layered_packages; } | sort -u )
+    [[ -n $pkgs ]] || return 0
+
+    # shellcheck disable=SC2086
+    package_facts $pkgs | while IFS=$'\t' read -r name ver size epoch vendor summary; do
+        printf 'Name            : %s\n' "$name"
+        printf 'Version         : %s\n' "$ver"
+        printf 'Installed Size  : %s\n' "$(format_size "$size")"
+        printf 'Packager        : %s\n' "${vendor:-Unknown}"
+        printf 'Description     : %s\n' "$summary"
+        # C locale: the panel parses this with QLocale::c(), so no translated
+        # month or day names may leak in.
+        printf 'Install Date    : %s\n' "$(LC_ALL=C date -d "@$epoch" '+%a %b %e %H:%M:%S %Y' 2>/dev/null || echo '')"
+        printf '\n'
+    done
+}
+
+# -Ql: "<package> <path>" lines, narrowed to the .desktop entries the panel
+# looks up for friendly names and icons.
+query_files () {
+    local pkg
+    for pkg in "$@"; do
+        rpm -ql "$pkg" 2>/dev/null \
+            | awk -v p="$pkg" '$0 ~ /\/share\/applications\/.*\.desktop$/ {print p " " $0}'
+    done
+}
+
+# -Qm / -Qmq: foreign (here: layered) packages.
+query_foreign () {
+    local names
+    names=$(layered_packages)
+    if (( $# )); then
+        grep -qxF "$1" <<<"$names"
+        return
+    fi
+    [[ -n $names ]] && printf '%s\n' "$names"
+}
+
+# -Sl: "<repo> <package> <version>" for every installed package. The panel only
+# uses this to label which repository a package came from.
+query_repos () {
+    rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE}\n' 2>/dev/null \
+        | sed 's/^/fedora /'
+}
+
+# -Qu: available updates, in the "name old -> new" shape checkupdates prints.
+# The image itself is the update on bootc, so it appears as a single entry.
+query_upgrades () {
+    local out rc current available
+    out=$(rpm-ostree upgrade --check 2>&1)
+    rc=$?
+    case $rc in
+        0)  ;;
+        77|1) [[ $rc == 77 ]] && return 2; ;;
+        *)  printf '%s\n' "$out" >&2; return 1 ;;
+    esac
+
+    current=$(booted_version)
+    available=$(printf '%s\n' "$out" | awk '/Version:/{print $2; exit}')
+    [[ -n $available ]] || available="newer"
+    [[ -n $current ]] || current="current"
+    printf 'aeropulse7 %s -> %s\n' "$current" "$available"
+    return 0
+}
+
+# -Qlog: deployment history in pacman.log syntax, so Installed Updates and the
+# "installed by the user" filter have something to read on Fedora.
+query_log () {
+    rpm-ostree status --json 2>/dev/null \
+        | if command -v jq >/dev/null 2>&1; then
+              jq -r '.deployments[] | [.version, .timestamp] | @tsv'
+          else
+              rpm-ostree status 2>/dev/null \
+                  | awk '/^ *Version:/{v=$2} /^ *Timestamp:/{print v "\t" $2}'
+          fi \
+        | while IFS=$'\t' read -r ver stamp; do
+              local day
+              day=$(LC_ALL=C date -d "@$stamp" '+%Y-%m-%dT%H:%M:%S%z' 2>/dev/null) || continue
+              printf '[%s] [ALPM] upgraded aeropulse7 (%s -> %s)\n' "$day" "$ver" "$ver"
+          done
+    printf '[1970-01-01T00:00:00+0000] [ALPM] installed aeropulse7 (1-1)\n'
+}
+
+# -R: drop a package from the image. Base packages are removed with an override,
+# layered ones are simply uninstalled. Both need a reboot to take effect.
+remove_package () {
+    local pkg=$1
+    if grep -qxF "$pkg" <<<"$(layered_packages)"; then
+        rpm-ostree uninstall "$pkg"
+    else
+        rpm-ostree override remove "$pkg"
+    fi
+    echo "note: '$pkg' is removed from the next boot, not from the running system" >&2
+}
+
+# -Syu / -S: on bootc the whole image upgrades together; a single package can
+# only be layered, never reinstalled over the base.
+upgrade_system () {
+    rpm-ostree upgrade
+    echo "note: the update is applied on the next reboot" >&2
+}
+
+# Drop the options pacman accepts that have no equivalent here, so a command
+# line built for pacman can be passed through unchanged.
+args=()
+while (( $# )); do
+    case $1 in
+        --color)  shift; shift; continue ;;
+        --noconfirm|--needed|--noprogressbar) shift; continue ;;
+    esac
+    args+=("$1")
+    shift
+done
+set -- "${args[@]}"
+
+case "${1:-}" in
+    -Qei)       query_installed ;;
+    -Ql)        shift; query_files "$@" ;;
+    -Qm|-Qmq)   shift; query_foreign "$@" ;;
+    -Sl)        query_repos ;;
+    -Si)        exit 0 ;;            # no per-package sizes on an image update
+    -Qu)        query_upgrades ;;
+    -Qlog)      query_log ;;
+    -R)         shift; remove_package "$@" ;;
+    -Syu|-Su|-Syyu)
+                shift; upgrade_system ;;
+    -Sy)        exit 0 ;;            # refreshing metadata is implicit on an image
+    -S)         echo "note: packages belong to the image on this system, so they cannot be reinstalled on their own; run an update instead" >&2
+                exit 1 ;;
+    *)
+        echo "kin7-pacman: unsupported query '$*' (only what the Control Panel needs)" >&2
+        exit 1
+        ;;
+esac

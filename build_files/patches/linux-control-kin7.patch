@@ -1,0 +1,286 @@
+diff --git a/src/data/PackageManager.h b/src/data/PackageManager.h
+new file mode 100644
+index 0000000..22be375
+--- /dev/null
++++ b/src/data/PackageManager.h
+@@ -0,0 +1,25 @@
++#pragma once
++
++#include <QStandardPaths>
++#include <QString>
++
++// Linux packaging differs by family: Arch has pacman (and yay for the AUR),
++// while Fedora is an rpm system on a bootc image with no pacman at all. The
++// image ships kin7-pacman, which answers the same queries from rpm and
++// rpm-ostree, so the pages ask for "the package tool" instead of pacman.
++namespace PackageManager {
++
++inline bool isAtomic()
++{
++    static const bool atomic =
++        QStandardPaths::findExecutable(QStringLiteral("pacman")).isEmpty();
++    return atomic;
++}
++
++inline QString tool()
++{
++    return isAtomic() ? QStringLiteral("/usr/libexec/kin7/kin7-pacman")
++                      : QStringLiteral("pacman");
++}
++
++} // namespace PackageManager
+diff --git a/src/ui/pages/FirewallPage.cpp b/src/ui/pages/FirewallPage.cpp
+index 97b86ca..9690dfa 100644
+--- a/src/ui/pages/FirewallPage.cpp
++++ b/src/ui/pages/FirewallPage.cpp
+@@ -13,6 +13,7 @@
+ #include <QFont>
+ #include <QFile>
+ #include <QHostInfo>
++#include <QProcess>
+ 
+ using Win7::ClickableWidget;
+ 
+@@ -54,6 +55,35 @@ FirewallPage::FwInfo FirewallPage::gatherInfo()
+ {
+     FwInfo fw;
+ 
++    // Fedora runs firewalld, not ufw: the image's helper reports the same
++    // fields the page reads from ufw's configuration files.
++    if (!QFile::exists(QStringLiteral("/etc/ufw/ufw.conf"))) {
++        QString name = QStringLiteral("Network");
++        QProcess p;
++        p.start(QStringLiteral("/usr/libexec/kin7/kin7-firewall"), {});
++        if (p.waitForFinished(10000)) {
++            const QStringList lines = QString::fromUtf8(p.readAllStandardOutput())
++                                          .split(u'\n', Qt::SkipEmptyParts);
++            for (const QString &line : lines) {
++                const int eq = line.indexOf(u'=');
++                if (eq < 0) continue;
++                const QString key = line.left(eq).trimmed();
++                const QString val = line.mid(eq + 1).trimmed();
++                if      (key == "ENABLED")       fw.enabled = (val == "yes");
++                else if (key == "LOGLEVEL")      fw.logLevel = val;
++                else if (key == "INPUT_POLICY")  fw.inputPolicy = val;
++                else if (key == "OUTPUT_POLICY") fw.outputPolicy = val;
++                else if (key == "RULES")         fw.ruleCount = val.toInt();
++                else if (key == "NETWORK")       name = val;
++            }
++        }
++        if (fw.inputPolicy.isEmpty())  fw.inputPolicy = QStringLiteral("DROP");
++        if (fw.outputPolicy.isEmpty()) fw.outputPolicy = QStringLiteral("ACCEPT");
++        fw.netConnected = hasDefaultRoute();
++        fw.networkName  = name;
++        return fw;
++    }
++
+     fw.enabled = readConfField(QStringLiteral("/etc/ufw/ufw.conf"),
+                            QStringLiteral("ENABLED")).compare(
+                                QStringLiteral("yes"), Qt::CaseInsensitive) == 0;
+diff --git a/src/ui/pages/InstalledUpdatesPage.cpp b/src/ui/pages/InstalledUpdatesPage.cpp
+index dd6e9cd..fd4d502 100644
+--- a/src/ui/pages/InstalledUpdatesPage.cpp
++++ b/src/ui/pages/InstalledUpdatesPage.cpp
+@@ -1,6 +1,7 @@
+ #include "InstalledUpdatesPage.h"
+ #include "IconHelper.h"
+ #include "Win7Ui.h"
++#include "PackageManager.h"
+ 
+ #include <QScrollArea>
+ #include <QLabel>
+@@ -26,7 +27,7 @@ QHash<QString, QString> InstalledUpdatesPage::repositoryMap()
+     // in the configured sync databases. We only need pkg -> repo.
+     QHash<QString, QString> map;
+     QProcess p;
+-    p.start("pacman", {"-Sl"});
++    p.start(PackageManager::tool(), {"-Sl"});
+     if (!p.waitForFinished(8000))
+         return map;
+ 
+@@ -48,6 +49,7 @@ QHash<QString, QString> InstalledUpdatesPage::repositoryMap()
+ static QString publisherForRepo(const QString &repo)
+ {
+     if (repo.startsWith("cachyos")) return "CachyOS";
++    if (repo.startsWith("fedora"))  return "Fedora Project";
+     if (repo == "AUR")             return "Arch User Repository";
+     if (repo == "core" || repo == "extra" || repo == "multilib"
+         || repo == "testing" || repo == "extra-testing"
+@@ -61,9 +63,19 @@ QList<InstalledUpdatesPage::UpdateInfo> InstalledUpdatesPage::gatherUpdates()
+ {
+     QList<UpdateInfo> result;
+ 
++    QString text;
+     QFile log("/var/log/pacman.log");
+-    if (!log.open(QIODevice::ReadOnly | QIODevice::Text))
+-        return result;
++    if (log.open(QIODevice::ReadOnly | QIODevice::Text)) {
++        text = QString::fromUtf8(log.readAll());
++    } else {
++        // Fedora keeps no pacman log; the image's package tool reports the
++        // deployment history in the same syntax.
++        QProcess p;
++        p.start(PackageManager::tool(), { "-Qlog" });
++        if (!p.waitForFinished(15000))
++            return result;
++        text = QString::fromUtf8(p.readAllStandardOutput());
++    }
+ 
+     const QHash<QString, QString> repos = repositoryMap();
+ 
+@@ -74,7 +86,6 @@ QList<InstalledUpdatesPage::UpdateInfo> InstalledUpdatesPage::gatherUpdates()
+     // Latest upgrade per package. The log is chronological, so a later line for
+     // the same package overwrites the earlier one; we track insertion-time data.
+     QHash<QString, UpdateInfo> latest;
+-    const QString text = QString::fromUtf8(log.readAll());
+     const QList<QStringView> lines = QStringView(text).split(u'\n', Qt::SkipEmptyParts);
+     for (const QStringView &line : lines) {
+         const auto m = re.match(line.toString());
+diff --git a/src/ui/pages/LinuxUpdatePage.cpp b/src/ui/pages/LinuxUpdatePage.cpp
+index 89998fe..7d03e87 100644
+--- a/src/ui/pages/LinuxUpdatePage.cpp
++++ b/src/ui/pages/LinuxUpdatePage.cpp
+@@ -2,6 +2,7 @@
+ #include "IconHelper.h"
+ #include "Win7Ui.h"
+ #include "Branding.h"
++#include "PackageManager.h"
+ 
+ #include <QScrollArea>
+ #include <QMessageBox>
+@@ -924,7 +925,7 @@ void LinuxUpdatePage::fetchPackageSizes()
+     for (const auto &pkg : m_pkgs)
+         args << pkg.name;
+ 
+-    const QString sizeCmd = m_yayAvailable ? QString("yay") : QString("pacman");
++    const QString sizeCmd = m_yayAvailable ? QString("yay") : PackageManager::tool();
+ 
+     auto *proc = new QProcess(this);
+     proc->setProcessChannelMode(QProcess::MergedChannels);
+@@ -1025,7 +1026,12 @@ void LinuxUpdatePage::checkForUpdates()
+     connect(m_proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
+             this, &LinuxUpdatePage::onCheckFinished);
+ 
+-    m_proc->start("checkupdates", {});
++    // Arch's checkupdates needs no root; on Fedora the package tool answers the
++    // same query from rpm-ostree.
++    if (PackageManager::isAtomic())
++        m_proc->start(PackageManager::tool(), { "-Qu" });
++    else
++        m_proc->start("checkupdates", {});
+ }
+ 
+ void LinuxUpdatePage::runFallbackCheck()
+@@ -1064,9 +1070,9 @@ void LinuxUpdatePage::runFallbackCheck()
+             updateInfoRows();
+             runYayCheck();
+         });
+-        m_proc->start("pacman", {"-Qu"});
++        m_proc->start(PackageManager::tool(), {"-Qu"});
+     });
+-    m_proc->start("pkexec", {"pacman", "-Sy"});
++    m_proc->start("pkexec", {PackageManager::tool(), "-Sy"});
+ }
+ 
+ void LinuxUpdatePage::runYayCheck()
+@@ -1167,7 +1173,7 @@ void LinuxUpdatePage::installUpdates()
+     // (-Syu) -- the safest path that avoids a partial upgrade. When only a
+     // subset is selected, target just those packages with -S; the leading -y
+     // refreshes the sync database so the latest versions are installed.
+-    QStringList pacArgs = { "pacman", "--color", "never" };
++    QStringList pacArgs = { PackageManager::tool(), "--color", "never" };
+     if (repoPkgs.size() == totalRepo) {
+         pacArgs << "-Syu" << "--noconfirm";
+     } else {
+diff --git a/src/ui/pages/ProgramsFeaturesPage.cpp b/src/ui/pages/ProgramsFeaturesPage.cpp
+index 042487b..d18ef02 100644
+--- a/src/ui/pages/ProgramsFeaturesPage.cpp
++++ b/src/ui/pages/ProgramsFeaturesPage.cpp
+@@ -1,6 +1,7 @@
+ #include "ProgramsFeaturesPage.h"
+ #include "IconHelper.h"
+ #include "Win7Ui.h"
++#include "PackageManager.h"
+ 
+ #include <QScrollArea>
+ #include <QLabel>
+@@ -119,9 +120,19 @@ static QHash<QString, InstallRecord> readInstallHistory(QDate &earliestDay,
+     earliestDay  = QDate();
+     sawInstaller = false;
+ 
++    QString text;
+     QFile log("/var/log/pacman.log");
+-    if (!log.open(QIODevice::ReadOnly | QIODevice::Text))
+-        return hist;
++    if (log.open(QIODevice::ReadOnly | QIODevice::Text)) {
++        text = QString::fromUtf8(log.readAll());
++    } else {
++        // No pacman log (Fedora): the image's package tool reports the system's
++        // package history in the same log syntax.
++        QProcess p;
++        p.start(PackageManager::tool(), { "-Qlog" });
++        if (!p.waitForFinished(15000))
++            return hist;
++        text = QString::fromUtf8(p.readAllStandardOutput());
++    }
+ 
+     static const QRegularExpression runRe(
+         R"(^\[[0-9T:+\-]+\] \[PACMAN\] Running '([^']*)')");
+@@ -130,7 +141,6 @@ static QHash<QString, InstallRecord> readInstallHistory(QDate &earliestDay,
+         R"(^\[([0-9-]{10})T[0-9:+\-]+\] \[ALPM\] installed (\S+) )");
+ 
+     bool curInstaller = false;
+-    const QString text = QString::fromUtf8(log.readAll());
+     const QList<QStringView> lines = QStringView(text).split(u'\n', Qt::SkipEmptyParts);
+     for (const QStringView &line : lines) {
+         const QString s = line.toString();
+@@ -242,7 +252,7 @@ static QSet<QString> foreignPackages()
+ {
+     QSet<QString> set;
+     QProcess p;
+-    p.start("pacman", { "-Qmq" });
++    p.start(PackageManager::tool(), { "-Qmq" });
+     if (!p.waitForFinished(10000)) return set;
+     const QString out = QString::fromUtf8(p.readAllStandardOutput());
+     const QList<QStringView> lines = QStringView(out).split(u'\n', Qt::SkipEmptyParts);
+@@ -395,7 +405,7 @@ void ProgramsFeaturesPage::applyFriendlyNames(QList<ProgramInfo> &programs)
+     QStringList args{ "-Ql" };
+     for (const ProgramInfo &p : programs) args << p.name;
+     QProcess q;
+-    q.start("pacman", args);
++    q.start(PackageManager::tool(), args);
+     if (!q.waitForFinished(20000)) return;
+ 
+     QHash<QString, QStringList> desktops;     // pkg -> its .desktop file paths
+@@ -442,7 +452,7 @@ QList<ProgramsFeaturesPage::ProgramInfo> ProgramsFeaturesPage::gatherPrograms()
+     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+     env.insert("LC_ALL", "C");
+     p.setProcessEnvironment(env);
+-    p.start("pacman", {"-Qei"});
++    p.start(PackageManager::tool(), {"-Qei"});
+     if (!p.waitForFinished(15000))
+         return result;
+ 
+@@ -763,7 +773,7 @@ void ProgramsFeaturesPage::runPackageAction(const QString &pkg, const QString &d
+     QStringList args;
+     if (reinstall) {
+         QProcess chk;                          // foreign (AUR) packages: pacman -Qm
+-        chk.start("pacman", { "-Qm", pkg });
++        chk.start(PackageManager::tool(), { "-Qm", pkg });
+         chk.waitForFinished(4000);
+         const bool foreign =
+             (chk.exitStatus() == QProcess::NormalExit && chk.exitCode() == 0);
+@@ -773,11 +783,11 @@ void ProgramsFeaturesPage::runPackageAction(const QString &pkg, const QString &d
+             args = { "-S", "--noconfirm", "--sudo", "pkexec", "--cleanafter", pkg };
+         } else {
+             program = "pkexec";
+-            args = { "pacman", "-S", "--noconfirm", pkg };
++            args = { PackageManager::tool(), "-S", "--noconfirm", pkg };
+         }
+     } else {
+         program = "pkexec";
+-        args = { "pacman", "-R", "--noconfirm", pkg };
++        args = { PackageManager::tool(), "-R", "--noconfirm", pkg };
+     }
+ 
+     auto *progress = new QProgressDialog(

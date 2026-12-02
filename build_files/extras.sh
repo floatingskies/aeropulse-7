@@ -64,7 +64,7 @@ cd /tmp
 
 # Device Manager, so the Control Panel's System page hands off to a real app
 clone --depth 1 https://github.com/actuallyaridan/linux-devmgmt.git
-devmgmt
+cd devmgmt
 build-and-install
 cd /tmp
 

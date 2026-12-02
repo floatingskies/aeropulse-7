@@ -27,7 +27,9 @@ dnf install -y kf6-kio kf6-kparts-devel kf6-baloo-devel kf6-kcoreaddons-devel li
 dnf install -y boost-devel fmt-devel flatpak-devel \
     kf6-kxmlgui-devel kf6-kwidgetsaddons-devel kf6-kwindowsystem-devel
 cd /tmp
-git clone https://gitlab.com/mnauw/cppgir.git
+# gitlab.com drops TLS handshakes often enough that a single failed clone has
+# broken the image build before; clone() retries it five times.
+clone https://gitlab.com/mnauw/cppgir.git
 cd cppgir
 git submodule update --init
 build-and-install

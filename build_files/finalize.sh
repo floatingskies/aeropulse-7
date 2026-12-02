@@ -40,6 +40,44 @@ if [[ ! -d "/usr/share/sounds/Windows 7" ]]; then
     echo "warning: 'Windows 7' sound theme not found, leaving sounds unlocked"
 fi
 
+# Plasma style and colour scheme are locked too: a global theme switch would
+# have replaced both, and a KCM is not the only way to change them. ATP owns the
+# names, so prefer whatever looks like the Aero theme and never lock a Breeze one.
+pick_theme () {
+    # $1 = directory, $2 = file suffix (empty for directories)
+    local dir="$1" suffix="$2" fallback="" name ii
+    for ii in "$dir"/*"$suffix"; do
+        [[ -e "$ii" ]] || continue
+        name="$(basename "$ii" "$suffix")"
+        case "$name" in
+            *[Bb]reeze*) continue ;;
+        esac
+        if [[ "$name" == *[Aa]ero* ]]; then
+            echo "$name"
+            return 0
+        fi
+        [[ -z "$fallback" ]] && fallback="$name"
+    done
+    [[ -n "$fallback" ]] && echo "$fallback"
+}
+
+PLASMA_STYLE="$(pick_theme /usr/share/plasma/desktoptheme '')"
+COLOUR_SCHEME="$(pick_theme /usr/share/color-schemes '.colors')"
+
+if [[ -n "$PLASMA_STYLE" ]]; then
+    printf '[Theme]\nname[$i]=%s\n' "$PLASMA_STYLE" >> /etc/xdg/plasmarc
+    echo "Plasma style locked to ${PLASMA_STYLE}"
+else
+    echo "warning: no Aero Plasma style found, leaving the Plasma style unlocked"
+fi
+
+if [[ -n "$COLOUR_SCHEME" ]]; then
+    sed -i "0,/^\[General\]$/s//[General]\nColorScheme[\$i]=${COLOUR_SCHEME}/" /etc/xdg/kdeglobals
+    echo "Colour scheme locked to ${COLOUR_SCHEME}"
+else
+    echo "warning: no Aero colour scheme found, leaving colours unlocked"
+fi
+
 fc-cache -f -r -v
 
 if [[ $GAMER == "1" ]]; then

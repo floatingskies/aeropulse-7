@@ -100,7 +100,11 @@ tar -xvf /ctx/wallpapers.tar.gz
 tar -xvf /ctx/wallpapers-extra.tar.gz
 ls /tmp
 
-rm -f /usr/share/wallpapers/Default
+# The Fedora/KDE wallpaper packages stay installed (Plasma pulls them in), but
+# their artwork would break the immersion, so the directory is emptied and every
+# wallpaper in the image comes from this build
+rm -rf /usr/share/wallpapers
+mkdir -p /usr/share/wallpapers
 
 make_wallpaper_set /tmp/wallpapers/win7 "Win7" "Microsoft"
 make_wallpaper_set /tmp/wallpapers/xp "WinXP" "Microsoft"
@@ -130,6 +134,8 @@ done
 
 ln -s "/usr/share/wallpapers/Win7 - #0" /usr/share/wallpapers/Default
 
+# same for the GNOME/Fedora backgrounds Plasma falls back to
+rm -rf /usr/share/backgrounds
 mkdir -p /usr/share/backgrounds
 
 ln -sf "$DEFAULT_WP" /usr/share/backgrounds/default.jxl

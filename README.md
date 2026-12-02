@@ -12,7 +12,8 @@ Aeropulse 7 is this project's build of [Kinoite 7](https://github.com/skullbite/
 - Desktop + Gamer editions! (See install)
 - Wallpapers from Windows XP, Vista, Longhorn and 7, plus a 2009-2014 nostalgia pack
 - Regional wallpaper packs for the USA, Brazil, Australia, Canada, Japan, Germany, the United Kingdom, France, India and China: six wallpapers per country covering its biomes, landscapes and landmarks (Amazônia, Lençóis Maranhenses, Costa Brasileira, the Pantanal and Iguaçu for Brazil alone), all real freely licensed photographs taken between 2005 and 2014, plus an aurora for Vista. Full attribution in `/usr/share/kin7/wallpaper-credits.md`
-- The Aero theme is locked: the global theme, icons, sounds, colours, cursors, Plasma style and window decorations cannot be switched back to Breeze (wallpapers, fonts and input settings stay yours)
+- The Aero theme is locked: the global theme, icons, sounds, colour scheme and Plasma style are immutable in system config and the theme pages are hidden, so nothing can switch the desktop back to Breeze (wallpapers, fonts and input settings stay yours)
+- Fedora's and KDE's stock wallpapers are cleared out of the image — the packages stay installed so nothing breaks, but none of their artwork is offered
 - Comic Sans MS as the default UI font, with Comic Relief and Comic Mono included (Comic Mono in the terminal)
 - Windows 7 boot animation, or the [PSLinux](https://github.com/MrE8065/PSLinux) PS1 boot animation (`7just set-boot-screen`)
 - A 2009-2014 nostalgia pack (Solitaire, Minesweeper, Mahjongg, Audacious, Pidgin...)

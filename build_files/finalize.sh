@@ -122,6 +122,24 @@ ln -s /usr/bin/plasma-systemmonitor-wrapper /usr/bin/ksysguard
 
 sed -i "s/Exec=plasma-systemmonitor/Exec=plasma-systemmonitor.real/g" /usr/share/applications/org.kde.plasma-systemmonitor.desktop
 
+# The image ships its own Control Panel, so KDE's System Settings is hidden from
+# the menu and from search instead of offering the same settings twice. The
+# individual modules stay reachable: the Control Panel opens the ones it does
+# not cover itself with kcmshell6.
+for entry in /usr/share/applications/kdesystemsettings.desktop \
+             /usr/share/applications/systemsettings.desktop; do
+    [[ -f $entry ]] || continue
+    grep -qx 'NoDisplay=true' "$entry" && continue
+    sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "$entry"
+done
+
+# ...and the start menu's "Control Panel" tile opens the real Control Panel
+# rather than the hidden KDE window.
+SIDE_PANEL_MODELS=/usr/share/plasma/plasmoids/io.gitgud.wackyideas.SevenStart/contents/ui/SidePanelModels.qml
+if [[ -f $SIDE_PANEL_MODELS ]]; then
+    sed -i 's#executableString: "systemsettings",#executableString: "control",#' "$SIDE_PANEL_MODELS"
+fi
+
 mv /usr/bin/dolphin /usr/bin/dolphin.real
 ln -s /usr/bin/dolphin-wrapper /usr/bin/dolphin
 sed -i "s/Exec=dolphin/Exec=dolphin.real/g" /usr/share/applications/org.kde.dolphin.desktop

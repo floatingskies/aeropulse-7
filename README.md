@@ -18,6 +18,7 @@ Aeropulse 7 is this project's build of [Kinoite 7](https://github.com/skullbite/
 - Windows 7 boot animation, or the [PSLinux](https://github.com/MrE8065/PSLinux) PS1 boot animation (`7just set-boot-screen`)
 - A 2009-2014 nostalgia pack (Solitaire, Minesweeper, Mahjongg, Audacious, Pidgin...)
 - MacBook Air (2012 - 2017) edition, with Wi-Fi/camera/suspend fixes (See install)
+- KDE's System Settings is hidden from the menu and from search so the Control Panel is the one settings window; the individual modules stay available because the Control Panel hands off to them
 - The Windows 7 Control Panel is included, with its Linux side wired to Fedora: Programs and Features lists real packages from `rpm`, update checks and uninstalls go through `rpm-ostree` (applied on reboot), Installed Updates reads the deployment history and the Firewall page reads `firewalld` — no pacman, yay or ufw anywhere
 - Immersive recreations of Windows 7 apps (WIP)
 

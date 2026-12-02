@@ -68,13 +68,24 @@ cd devmgmt
 build-and-install
 cd /tmp
 
+# App Store, on its flatpak branch: it drives libflatpak directly, so every
+# package it installs is a flatpak. That is the model an immutable Fedora wants,
+# and it replaces Discover as the only store on this image.
+clone https://gitgud.io/atmk/app-store.git
+cd app-store
+git checkout flatpak
+# cppgir's generated headers are looked up in /usr/include, which Qt's imported
+# targets do not add on their own.
+sed -i '/target_link_libraries(app-store/i target_include_directories(app-store PRIVATE "/usr/include")' CMakeLists.txt
+build-and-install
+cd /tmp
 
-# git clone https://gitgud.io/atmk/app-store.git
-# cd app-store
-# git checkout flatpak
-# sed -i '/target_link_libraries(app-store/i target_include_directories(app-store PRIVATE "/usr/include")' CMakeLists.txt
-# build-and-install
-# cd /tmp
+# Flathub is the store's only source, so ship the remote: the first launch has
+# something to install from, and nobody has to run flatpak remote-add by hand.
+install -d /etc/flatpak/remotes.d
+curl -fsSL --retry 5 --retry-delay 5 --connect-timeout 30 \
+    -o /etc/flatpak/remotes.d/flathub.flatpakrepo \
+    https://dl.flathub.org/repo/flathub.flatpakrepo
 
 # git clone https://github.com/ublue-os/yafti-gtk.git
 # cd yafti-gtk

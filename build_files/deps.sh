@@ -22,8 +22,10 @@ dnf install -y layer-shell-qt-devel wayland-protocols-devel sddm ninja cmake ext
 # apps
 dnf install -y kf6-kio kf6-kparts-devel kf6-baloo-devel kf6-kcoreaddons-devel libjpeg-turbo-devel exiv2-devel lcms2-devel kimageannotator-qt6-devel libkdcraw-devel kcolorpicker-qt6-devel patchelf flatpak-devel dolphin-devel
 
-# app store specifically
-dnf install -y boost-devel fmt-devel
+# app store specifically: libflatpak, cppgir, plus the KF6 modules its window and
+# list views use (Qt Quick Controls 2 comes with qt6-qtdeclarative-devel above)
+dnf install -y boost-devel fmt-devel flatpak-devel \
+    kf6-kxmlgui-devel kf6-kwidgetsaddons-devel kf6-kwindowsystem-devel
 cd /tmp
 git clone https://gitlab.com/mnauw/cppgir.git
 cd cppgir

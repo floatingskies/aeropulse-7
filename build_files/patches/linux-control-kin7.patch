@@ -251,7 +251,7 @@ index 89998fe..7d03e87 100644
          pacArgs << "-Syu" << "--noconfirm";
      } else {
 diff --git a/src/ui/pages/ProgramsFeaturesPage.cpp b/src/ui/pages/ProgramsFeaturesPage.cpp
-index 042487b..d18ef02 100644
+index 042487b..92ea612 100644
 --- a/src/ui/pages/ProgramsFeaturesPage.cpp
 +++ b/src/ui/pages/ProgramsFeaturesPage.cpp
 @@ -1,6 +1,7 @@
@@ -319,16 +319,85 @@ index 042487b..d18ef02 100644
      if (!p.waitForFinished(15000))
          return result;
  
-@@ -763,7 +773,7 @@ void ProgramsFeaturesPage::runPackageAction(const QString &pkg, const QString &d
+@@ -469,11 +479,15 @@ QList<ProgramsFeaturesPage::ProgramInfo> ProgramsFeaturesPage::gatherPrograms()
+     };
+ 
+     // Parse the "Key   : value" blocks separated by blank lines.
++    // Fedora keeps no pacman log, so the history cannot say who installed what;
++    // there, the package tool already returns only the desktop applications, so
++    // there is nothing left to filter down to.
++    const bool atomic = PackageManager::isAtomic();
+     ProgramInfo cur;
+     bool have = false;
+     auto flush = [&]() {
+-        if (have && !cur.name.isEmpty()
+-            && userInstalled(cur.name) && !isSystemPackage(cur.name))
++        if (have && !cur.name.isEmpty() && !isSystemPackage(cur.name)
++            && (atomic || userInstalled(cur.name)))
+             result.append(cur);
+         cur = ProgramInfo();
+         have = false;
+@@ -512,6 +526,29 @@ QList<ProgramsFeaturesPage::ProgramInfo> ProgramsFeaturesPage::gatherPrograms()
+ 
+     applyPublishers(result);      // packager -> real developer / AUR maintainer
+     applyFriendlyNames(result);   // package name -> .desktop "Name=" where available
++
++    // Flatpak applications are programs too, and the App Store installs them
++    // without touching rpm. List them beside the packages, carrying the
++    // installation they live in so the uninstall action knows where to look.
++    QProcess fp;
++    fp.setProcessEnvironment(env);
++    fp.start("flatpak", { "list", "--app", "--columns=application,name,version,origin,installation" });
++    if (fp.waitForFinished(15000)) {
++        const QString out2 = QString::fromUtf8(fp.readAllStandardOutput());
++        const QList<QStringView> rows = QStringView(out2).split(u'\n', Qt::SkipEmptyParts);
++        for (const QStringView &rowView : rows) {
++            const QStringList cols = rowView.toString().split(u'\t');
++            if (cols.size() < 5 || cols[0].isEmpty()) continue;
++            ProgramInfo info;
++            info.name = QStringLiteral("flatpak:%1:%2").arg(cols[4], cols[0]);
++            info.display = cols[1].isEmpty() ? cols[0] : cols[1];
++            info.iconName = cols[0];       // flatpak exports icons under the app id
++            info.version = cols[2];
++            info.publisher = cols[3].isEmpty() ? QStringLiteral("Flathub") : cols[3];
++            info.sizeBytes = 0;            // `flatpak list` does not report it
++            result.append(info);
++        }
++    }
+     return result;
+ }
+ 
+@@ -657,7 +694,7 @@ void ProgramsFeaturesPage::populate(const QList<ProgramInfo> &programs)
+         item->setText(1, p.publisher);
+         item->setText(2, p.installed.isValid()
+                               ? p.installed.toString("yyyy-MM-dd") : QString());
+-        item->setText(3, humanSize(p.sizeBytes));
++        item->setText(3, p.sizeBytes > 0 ? humanSize(p.sizeBytes) : QString());
+         item->setText(4, p.version);
+         item->setData(3, SizeSortRole, static_cast<qlonglong>(p.sizeBytes));
+         Win7::setItemPointSize(item);
+@@ -761,9 +798,18 @@ void ProgramsFeaturesPage::runPackageAction(const QString &pkg, const QString &d
+     // argv entry, so there is no shell-injection surface.
+     QString program;
      QStringList args;
-     if (reinstall) {
+-    if (reinstall) {
++    if (pkg.startsWith(QLatin1String("flatpak:"))) {
++        // "flatpak:<installation>:<app id>": a flatpak belongs to a user or to
++        // the system installation, and uninstalling has to name the right one.
++        const QStringList parts = pkg.split(u':');
++        const QString scope = parts.value(1) == QLatin1String("user")
++                                  ? QStringLiteral("--user")
++                                  : QStringLiteral("--system");
++        program = "flatpak";
++        args = { reinstall ? "update" : "uninstall", scope, "-y", parts.mid(2).join(u':') };
++    } else if (reinstall) {
          QProcess chk;                          // foreign (AUR) packages: pacman -Qm
 -        chk.start("pacman", { "-Qm", pkg });
 +        chk.start(PackageManager::tool(), { "-Qm", pkg });
          chk.waitForFinished(4000);
          const bool foreign =
              (chk.exitStatus() == QProcess::NormalExit && chk.exitCode() == 0);
-@@ -773,11 +783,11 @@ void ProgramsFeaturesPage::runPackageAction(const QString &pkg, const QString &d
+@@ -773,11 +819,11 @@ void ProgramsFeaturesPage::runPackageAction(const QString &pkg, const QString &d
              args = { "-S", "--noconfirm", "--sudo", "pkexec", "--cleanafter", pkg };
          } else {
              program = "pkexec";

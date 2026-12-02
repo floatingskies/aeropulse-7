@@ -43,6 +43,8 @@ cd /ctx
 ./plymouthvista.sh
 ./plymouth-ps1.sh
 ./nostalgia.sh
+./debloat.sh
+./tuning.sh
 
 # MacBook Air (2012 - 2017) edition, see Containerfile.macbook
 if [[ ${MACBOOK:-0} == "1" ]]; then

@@ -40,6 +40,50 @@ if [[ ! -d "/usr/share/sounds/Windows 7" ]]; then
     echo "warning: 'Windows 7' sound theme not found, leaving sounds unlocked"
 fi
 
+# The 2009-2011 application icons (Firefox 3.5, Thunderbird's blue bird, the
+# Winamp bolt, VLC's cone) ship in this image as extra files in the Aero icon
+# theme. A theme only searches the directories its index lists, so add every
+# app size directory that exists to Directories= (and give the new ones their
+# section), otherwise the icons would sit there invisible.
+python3 - <<'PY'
+import pathlib, sys
+
+theme = pathlib.Path("/usr/share/icons/Windows 7 Aero")
+index, apps = theme / "index.theme", theme / "apps"
+if not index.is_file() or not apps.is_dir():
+    sys.exit(0)
+
+lines = index.read_text().splitlines()
+start = next((i for i, l in enumerate(lines) if l.strip().startswith("Directories=")), None)
+if start is None:
+    sys.exit(0)
+end = start
+while lines[end].rstrip().endswith(","):
+    end += 1
+
+listed = [d.strip() for d in "".join(
+    l.strip() for l in lines[start:end + 1]).split("=", 1)[1].split(",") if d.strip()]
+added = []
+for size_dir in sorted(p.name for p in apps.iterdir() if p.is_dir()):
+    entry = f"apps/{size_dir}"
+    if entry not in listed:
+        listed.append(entry)
+        added.append(entry)
+if not added:
+    sys.exit(0)
+
+lines[start:end + 1] = ["Directories=" + ",".join(listed)]
+text = "\n".join(lines) + "\n"
+for entry in added:
+    if f"[{entry}]" not in text:
+        text += (f"\n[{entry}]\nSize={entry.split('/')[1]}\n"
+                 "Type=Fixed\nContext=Applications\n")
+index.write_text(text)
+print("icon theme now lists:", " ".join(added))
+PY
+
+gtk-update-icon-cache -f -t "/usr/share/icons/Windows 7 Aero" >/dev/null 2>&1 || true
+
 # Plasma style and colour scheme are locked too: a global theme switch would
 # have replaced both, and a KCM is not the only way to change them. ATP owns the
 # names, so prefer whatever looks like the Aero theme and never lock a Breeze one.

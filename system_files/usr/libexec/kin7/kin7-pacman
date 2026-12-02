@@ -154,8 +154,20 @@ remove_package () {
     echo "note: '$pkg' is removed from the next boot, not from the running system" >&2
 }
 
-# -Syu / -S: on bootc the whole image upgrades together; a single package can
-# only be layered, never reinstalled over the base.
+# -S: a single package cannot be reinstalled over the image, but an earlier
+# removal can be undone: reset the override so the package comes back with the
+# next update. This is the Control Panel's "Repair".
+restore_package () {
+    local pkg=$1
+    if rpm-ostree override reset "$pkg"; then
+        echo "note: '$pkg' returns with the next update" >&2
+    else
+        echo "note: packages belong to the image on this system, so they cannot be reinstalled on their own; run an update instead" >&2
+        return 1
+    fi
+}
+
+# -Syu: on bootc the whole image upgrades together.
 upgrade_system () {
     rpm-ostree upgrade
     echo "note: the update is applied on the next reboot" >&2
@@ -186,8 +198,7 @@ case "${1:-}" in
     -Syu|-Su|-Syyu)
                 shift; upgrade_system ;;
     -Sy)        exit 0 ;;            # refreshing metadata is implicit on an image
-    -S)         echo "note: packages belong to the image on this system, so they cannot be reinstalled on their own; run an update instead" >&2
-                exit 1 ;;
+    -S)         shift; restore_package "$@" ;;
     *)
         echo "kin7-pacman: unsupported query '$*' (only what the Control Panel needs)" >&2
         exit 1

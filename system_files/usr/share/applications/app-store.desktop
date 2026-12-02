@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=App Store
+GenericName=Software Center
+Comment=Install, update and remove flatpak applications
+Exec=app-store
+TryExec=app-store
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;Qt;
+Keywords=store;apps;software;flatpak;install;remove;uninstall;
+StartupNotify=true

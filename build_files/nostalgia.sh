@@ -3,7 +3,7 @@
 set -euox pipefail
 
 # 2009 - 2014 nostalgia pack. The games everybody had preinstalled on a
-# Windows 7 machine, plus the two apps that still feel like that era.
+# Windows 7 machine, plus the desktop programs that still feel like that era.
 dnf install -y \
     aisleriot \
     gnome-mines \
@@ -12,4 +12,8 @@ dnf install -y \
     kmahjongg \
     audacious \
     audacious-plugins \
-    pidgin
+    pidgin \
+    thunderbird \
+    vlc \
+    7zip \
+    kolourpaint

@@ -3,7 +3,7 @@
 set -ouex pipefail
 
 build-and-install() {
-    cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr $@ -B build .
+    cmake -G Ninja -DCMAKE_INSTALL_PREFIX=/usr "$@" -B build .
     cmake --build build
     cmake --install build
 }

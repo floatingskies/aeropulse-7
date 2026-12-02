@@ -77,6 +77,10 @@ git checkout flatpak
 # cppgir's generated headers are looked up in /usr/include, which Qt's imported
 # targets do not add on their own.
 sed -i '/target_link_libraries(app-store/i target_include_directories(app-store PRIVATE "/usr/include")' CMakeLists.txt
+# The branch includes its list view through a header upstream kitemviews has not
+# shipped; the class itself is in extras/easyitemlistwidget.h, which the page
+# includes right after, so the missing line just goes away.
+sed -i '/kitemviews\/extras\/enhanceditemlistview.h/d' src/pages/installed.h
 build-and-install
 cd /tmp
 

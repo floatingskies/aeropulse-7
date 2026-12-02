@@ -43,6 +43,7 @@ cd /ctx
 ./plymouthvista.sh
 ./plymouth-ps1.sh
 ./nostalgia.sh
+./firefox.sh
 ./debloat.sh
 ./tuning.sh
 

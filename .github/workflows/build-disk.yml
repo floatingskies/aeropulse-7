@@ -24,7 +24,7 @@ on:
       - './.github/workflows/build-disk.yml'
 
 env:
-  IMAGE_NAME: "kinoite-7" # matches kinoite7.env and the images build.yml pushes
+  IMAGE_NAME: "aeropulse-7" # matches aeropulse7.env and the images build.yml pushes
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
   DEFAULT_TAG: "latest"
   BIB_IMAGE: "quay.io/centos-bootc/bootc-image-builder:latest"

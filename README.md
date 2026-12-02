@@ -18,6 +18,7 @@ Aeropulse 7 is this project's build of [Kinoite 7](https://github.com/skullbite/
 - Windows 7 boot animation, or the [PSLinux](https://github.com/MrE8065/PSLinux) PS1 boot animation (`7just set-boot-screen`)
 - A 2009-2014 nostalgia pack (Solitaire, Minesweeper, Mahjongg, Audacious, Pidgin...)
 - MacBook Air (2012 - 2017) edition, with Wi-Fi/camera/suspend fixes (See install)
+- The Windows 7 Control Panel is included, with its Linux side wired to Fedora: Programs and Features lists real packages from `rpm`, update checks and uninstalls go through `rpm-ostree` (applied on reboot), Installed Updates reads the deployment history and the Firewall page reads `firewalld` — no pacman, yay or ufw anywhere
 - Immersive recreations of Windows 7 apps (WIP)
 
 ## Install
@@ -30,27 +31,27 @@ Aeropulse 7 is this project's build of [Kinoite 7](https://github.com/skullbite/
 
 ##### Desktop
 ```sh
-rpm-ostree rebase ostree-image-signed:docker://ghcr.io/skullbite/kinoite-7:latest 
+rpm-ostree rebase ostree-image-signed:docker://ghcr.io/floatingskies/aeropulse-7:latest 
 ```
 
 ##### Desktop + NVIDIA drivers
 ```sh
-rpm-ostree rebase ostree-image-signed:docker://ghcr.io/arikcnovais/kinoite-7-nvidia:latest 
+rpm-ostree rebase ostree-image-signed:docker://ghcr.io/floatingskies/aeropulse-7-nvidia:latest 
 ```
 
 ##### Bazzite Deck + Kinoite 7
 ```sh
-rpm-ostree rebase ostree-image-signed:docker://ghcr.io/arikcnovais/kinoite-7-gamer:latest 
+rpm-ostree rebase ostree-image-signed:docker://ghcr.io/floatingskies/aeropulse-7-gamer:latest 
 ```
 
 ##### Bazzite Deck + Kinoite 7 + NVIDIA drivers
 ```sh
-rpm-ostree rebase ostree-image-signed:docker://ghcr.io/arikcnovais/kinoite-7-gamer-nvidia:latest 
+rpm-ostree rebase ostree-image-signed:docker://ghcr.io/floatingskies/aeropulse-7-gamer-nvidia:latest 
 ```
 
 ##### MacBook Air (2012 - 2017)
 ```sh
-rpm-ostree rebase ostree-image-signed:docker://ghcr.io/arikcnovais/kinoite-7-macbook:latest 
+rpm-ostree rebase ostree-image-signed:docker://ghcr.io/floatingskies/aeropulse-7-macbook:latest 
 ```
 
 > [!NOTE]
@@ -62,26 +63,26 @@ rpm-ostree rebase ostree-image-signed:docker://ghcr.io/arikcnovais/kinoite-7-mac
 
 ##### Desktop
 ```sh
-sudo bootc switch ghcr.io/arikcnovais/kinoite-7:latest
+sudo bootc switch ghcr.io/floatingskies/aeropulse-7:latest
 ```
 
 ##### Desktop + NVIDIA drivers
 ```sh
-sudo bootc switch ghcr.io/arikcnovais/kinoite-7-nvidia:latest
+sudo bootc switch ghcr.io/floatingskies/aeropulse-7-nvidia:latest
 ```
 ##### Bazzite Deck + Kinoite 7
 ```sh
-sudo bootc switch ghcr.io/arikcnovais/kinoite-7-gamer:latest 
+sudo bootc switch ghcr.io/floatingskies/aeropulse-7-gamer:latest 
 ```
 
 ##### Bazzite Deck + Kinoite 7 + NVIDIA drivers
 ```sh
-sudo bootc switch ghcr.io/skullbite/kinoite-7-gamer-nvidia:latest
+sudo bootc switch ghcr.io/floatingskies/aeropulse-7-gamer-nvidia:latest
 ```
 
 ##### MacBook Air (2012 - 2017)
 ```sh
-sudo bootc switch ghcr.io/arikcnovais/kinoite-7-macbook:latest
+sudo bootc switch ghcr.io/floatingskies/aeropulse-7-macbook:latest
 ```
 ---
 
@@ -93,7 +94,7 @@ Builds are signed with Aeropulse 7's own cosign key, generated without a passphr
 
 ```sh
 cosign verify --key https://raw.githubusercontent.com/arikcnovais/aeroium/main/cosign.pub \
-  ghcr.io/arikcnovais/kinoite-7:latest
+  ghcr.io/floatingskies/aeropulse-7:latest
 ```
 
 ## Credits
@@ -101,7 +102,7 @@ cosign verify --key https://raw.githubusercontent.com/arikcnovais/aeroium/main/c
 - WackyIdeas + AeroShell Community: [AeroThemePlasma](https://gitgud.io/aeroshell/atp/aerothemeplasma)
 - catpswin56: [AeroShell Gadgets](https://gitgud.io/aeroshell/aeroshell-gadgets), [Linver (About Windows Recreation)](https://gitgud.io/wackyideas/linver)
 - furkrn: [PlymouthVista](https://github.com/furkrn/PlymouthVista)
-- ActuallyAridan: [Task Manager Recreation](https://github.com/actuallyaridan/linux-taskmgr), [File Explorer Recreation](https://github.com/actuallyaridan/linux-explorer)
+- ActuallyAridan: [Task Manager Recreation](https://github.com/actuallyaridan/linux-taskmgr), [File Explorer Recreation](https://github.com/actuallyaridan/linux-explorer), [Control Panel Recreation](https://github.com/actuallyaridan/linux-control)
 - Albert Tomanek: Aero [Dolphin](https://gitgud.io/atmk/dolphin-aero)/[GwenView](https://gitgud.io/atmk/dolphin-gwenview)
 - Shiny Lisan: Assisted in setting a default wallpaper for the OS
 - The photographers behind the regional wallpapers: Wolfgang Moroder, David Berkowitz, Weyf, Florian Fuchs, Midori, Ximonic (Simo Räsänen), Fuzzypiggy, Getfunky Paris, Yann, thierrytutin and Francisco Diez, via [Wikimedia Commons](https://commons.wikimedia.org) (CC BY, CC BY-SA and CC0; see `/usr/share/kin7/wallpaper-credits.md`)

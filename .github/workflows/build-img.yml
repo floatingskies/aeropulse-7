@@ -35,10 +35,10 @@ jobs:
       - name: Tweak containerfile
         run: |
           set -euox pipefail  
-          if [[ ${IMAGE_NAME} == "kinoite-7-gamer" ]]; then
+          if [[ ${IMAGE_NAME} == "aeropulse-7-gamer" ]]; then
             sed -i "s/kinoite-main:latest/bazzite-deck:stable/g" Containerfile
             sed -i "s/GAMER=0/GAMER=1/g" Containerfile
-          elif [[ ${IMAGE_NAME} == "kinoite-7-gamer-nvidia" ]]; then
+          elif [[ ${IMAGE_NAME} == "aeropulse-7-gamer-nvidia" ]]; then
             sed -i "s/kinoite-main:latest/bazzite-deck-nvidia:stable/g" Containerfile
             sed -i "s/GAMER=0/GAMER=1/g" Containerfile
           fi    

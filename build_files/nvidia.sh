@@ -5,7 +5,7 @@ set -euox pipefail
 export BASE_IMAGE_NAME="kinoite"
 export AKMODNV_PATH="/tmp/rpms/nvidia"
 export MULTILIB=0
-export IMAGE_NAME="kinoite-7-nvidia"
+export IMAGE_NAME="aeropulse-7-nvidia"
 
 cd /tmp
 

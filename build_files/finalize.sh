@@ -94,9 +94,9 @@ echo "aeropulse7" >> /etc/hostname
 
 cat > /usr/share/kin7/image-info.json <<EOF
 {
-  "image-name": "kinoite-7",
-  "image-vendor": "skullbite",
-  "image-ref": "kinoite-7",
+  "image-name": "aeropulse-7",
+  "image-vendor": "floatingskies",
+  "image-ref": "aeropulse-7",
   "image-tag": "dev",
   "image-branch": "dev",
   "base-image-name": "kinoite",

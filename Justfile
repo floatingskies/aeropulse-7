@@ -1,4 +1,4 @@
-set dotenv-filename := "kinoite7.env"
+set dotenv-filename := "aeropulse7.env"
 set dotenv-load
 
 export image_name := env_var("IMAGE_NAME")
@@ -100,7 +100,7 @@ build $target_image=image_name $tag=default_tag:
 
     CONTAINERFILE="Containerfile"
 
-    if [[ $target_image == "kinoite-7-nvidia" ]]; then
+    if [[ $target_image == "aeropulse-7-nvidia" ]]; then
         CONTAINERFILE="Containerfile.nvidia"
     fi
 

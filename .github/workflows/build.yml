@@ -53,7 +53,7 @@ jobs:
           echo "DEFAULT_TAG=${DEFAULT_TAG}" >> ${GITHUB_OUTPUT}
           
   build_push_main:
-    name: Build and push (kinoite-7)  
+    name: Build and push (aeropulse-7)  
     needs: prepare_env  
     permissions:
       contents: read
@@ -66,7 +66,7 @@ jobs:
       default-tag: ${{ needs.prepare_env.outputs.default_tag }} 
 
   build_push_gamer:
-    name: Build and push (kinoite-7-gamer)  
+    name: Build and push (aeropulse-7-gamer)  
     needs: prepare_env  
     permissions:
       contents: read
@@ -79,7 +79,7 @@ jobs:
       default-tag: ${{ needs.prepare_env.outputs.default_tag }}
       
   build_push_nvidia:
-     name: Build and push (kinoite-7-nvidia)  
+     name: Build and push (aeropulse-7-nvidia)  
      needs: prepare_env  
      permissions:
       contents: read
@@ -92,7 +92,7 @@ jobs:
       default-tag: ${{ needs.prepare_env.outputs.default_tag }}
 
   build_push_gamer_nvidia:
-     name: Build and push (kinoite-7-gamer-nvidia)  
+     name: Build and push (aeropulse-7-gamer-nvidia)  
      needs: prepare_env  
      permissions:
       contents: read
@@ -105,7 +105,7 @@ jobs:
       default-tag: ${{ needs.prepare_env.outputs.default_tag }}
 
   build_push_macbook:
-     name: Build and push (kinoite-7-macbook)  
+     name: Build and push (aeropulse-7-macbook)  
      needs: prepare_env  
      permissions:
       contents: read

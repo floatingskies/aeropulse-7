@@ -163,4 +163,4 @@ _motd:
    # # echo " $THE_ONLY_CMD                              | List all availible tweaks"
    # #echo
    # echo "  $STATUS_TIP"
-   # echo " • {{ YELLOW + BOLD }}Report an issue{{ NORMAL }} https://github.com/skullbite/kinoite-7"
+   # echo " • {{ YELLOW + BOLD }}Report an issue{{ NORMAL }} https://github.com/floatingskies/aeropulse-7"

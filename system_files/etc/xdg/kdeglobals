@@ -5,11 +5,28 @@ smallestReadableFont=Comic Sans MS,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 fixed=Comic Mono,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 toolBarFont=Comic Sans MS,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 
+# The Aero look is the point of this image, so the global theme and the things
+# it would swap are immutable: KConfig drops any write to these keys, which
+# covers System Settings, the Quick Settings applet and plasma-apply-lookandfeel.
+# Wallpapers, fonts, keyboard, mouse and window behaviour stay up to the user.
 [KDE]
-LookAndFeelPackage=authui7
-
-[Sounds]
-Theme=Windows 7
+LookAndFeelPackage[$i]=authui7
 
 [Icons]
-Theme=Windows 7 Aero
+Theme[$i]=Windows 7 Aero
+
+[Sounds]
+Theme[$i]=Windows 7
+
+# Hide the pages that would only fight the lock above (KAuthorized's newer key).
+[KDE Control Module Restrictions][$i]
+kcm_lookandfeel=false
+kcm_colors=false
+kcm_icons=false
+kcm_desktoptheme=false
+kcm_cursortheme=false
+kcm_splashscreen=false
+kcm_soundtheme=false
+kcm_kwindecorations=false
+kcm_kwindecoration=false
+kcm_style=false

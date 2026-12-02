@@ -2,6 +2,44 @@
 
 rsync -rvK /ctx/sys/ /
 
+# kdeglobals locks the global theme to the Aero look-and-feel. Upstream owns
+# that plugin id, so point the lock at whatever was actually installed, and
+# drop the lock rather than stranding everyone on Breeze if it disappears.
+LNF_ROOT=/usr/share/plasma/look-and-feel
+LNF_PACKAGE="authui7"
+if [[ ! -d "$LNF_ROOT/$LNF_PACKAGE" ]]; then
+    LNF_PACKAGE=""
+    for ii in "$LNF_ROOT"/*; do
+        [[ -d "$ii" ]] || continue
+        CANDIDATE="$(basename "$ii")"
+        case "$CANDIDATE" in
+            org.kde.*) continue ;;
+        esac
+        LNF_PACKAGE="$CANDIDATE"
+        break
+    done
+fi
+
+if [[ -n "$LNF_PACKAGE" ]]; then
+    sed -i "s|^LookAndFeelPackage\[\$i\]=.*|LookAndFeelPackage[\$i]=${LNF_PACKAGE}|" /etc/xdg/kdeglobals
+    echo "Global theme locked to ${LNF_PACKAGE}"
+else
+    sed -i '/^LookAndFeelPackage\[\$i\]=/d' /etc/xdg/kdeglobals
+    echo "warning: no Aero global theme found, leaving the global theme unlocked"
+fi
+
+# same idea for the other two locked themes: a lock pointing at a theme that
+# no longer exists is worse than no lock at all, so only keep it if it resolves
+if [[ ! -d "/usr/share/icons/Windows 7 Aero" ]]; then
+    sed -i '/^Theme\[\$i\]=Windows 7 Aero$/d' /etc/xdg/kdeglobals
+    echo "warning: 'Windows 7 Aero' icon theme not found, leaving icons unlocked"
+fi
+
+if [[ ! -d "/usr/share/sounds/Windows 7" ]]; then
+    sed -i '/^Theme\[\$i\]=Windows 7$/d' /etc/xdg/kdeglobals
+    echo "warning: 'Windows 7' sound theme not found, leaving sounds unlocked"
+fi
+
 fc-cache -f -r -v
 
 if [[ $GAMER == "1" ]]; then

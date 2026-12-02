@@ -32,22 +32,22 @@ rpm-ostree rebase ostree-image-signed:docker://ghcr.io/skullbite/kinoite-7:lates
 
 ##### Desktop + NVIDIA drivers
 ```sh
-rpm-ostree rebase ostree-image-signed:docker://ghcr.io/skullbite/kinoite-7-nvidia:latest 
+rpm-ostree rebase ostree-image-signed:docker://ghcr.io/arikcnovais/kinoite-7-nvidia:latest 
 ```
 
 ##### Bazzite Deck + Kinoite 7
 ```sh
-rpm-ostree rebase ostree-image-signed:docker://ghcr.io/skullbite/kinoite-7-gamer:latest 
+rpm-ostree rebase ostree-image-signed:docker://ghcr.io/arikcnovais/kinoite-7-gamer:latest 
 ```
 
 ##### Bazzite Deck + Kinoite 7 + NVIDIA drivers
 ```sh
-rpm-ostree rebase ostree-image-signed:docker://ghcr.io/skullbite/kinoite-7-gamer-nvidia:latest 
+rpm-ostree rebase ostree-image-signed:docker://ghcr.io/arikcnovais/kinoite-7-gamer-nvidia:latest 
 ```
 
 ##### MacBook Air (2012 - 2017)
 ```sh
-rpm-ostree rebase ostree-image-signed:docker://ghcr.io/skullbite/kinoite-7-macbook:latest 
+rpm-ostree rebase ostree-image-signed:docker://ghcr.io/arikcnovais/kinoite-7-macbook:latest 
 ```
 
 > [!NOTE]
@@ -59,16 +59,16 @@ rpm-ostree rebase ostree-image-signed:docker://ghcr.io/skullbite/kinoite-7-macbo
 
 ##### Desktop
 ```sh
-sudo bootc switch ghcr.io/skullbite/kinoite-7:latest
+sudo bootc switch ghcr.io/arikcnovais/kinoite-7:latest
 ```
 
 ##### Desktop + NVIDIA drivers
 ```sh
-sudo bootc switch ghcr.io/skullbite/kinoite-7-nvidia:latest
+sudo bootc switch ghcr.io/arikcnovais/kinoite-7-nvidia:latest
 ```
 ##### Bazzite Deck + Kinoite 7
 ```sh
-sudo bootc switch ghcr.io/skullbite/kinoite-7-gamer:latest 
+sudo bootc switch ghcr.io/arikcnovais/kinoite-7-gamer:latest 
 ```
 
 ##### Bazzite Deck + Kinoite 7 + NVIDIA drivers
@@ -78,7 +78,7 @@ sudo bootc switch ghcr.io/skullbite/kinoite-7-gamer-nvidia:latest
 
 ##### MacBook Air (2012 - 2017)
 ```sh
-sudo bootc switch ghcr.io/skullbite/kinoite-7-macbook:latest
+sudo bootc switch ghcr.io/arikcnovais/kinoite-7-macbook:latest
 ```
 ---
 
@@ -107,6 +107,7 @@ cosign verify --key https://raw.githubusercontent.com/arikcnovais/aeroium/main/c
 - dtinth: [Comic Mono](https://github.com/dtinth/comic-mono-font)
 - CachyOS: Two extra [wallpapers](https://github.com/CachyOS/cachyos-wallpapers) (wave, wave2-dark)
 - WinBlues 7: Doing this idea first
+- Kinoite 7: Being the perfect base for this mod/fork
 
 ## "How is this different from WinBlues 7?"
 [WinBlues 7](https://github.com/winblues/winblues7) is another image built by [ledif](https://github.com/ledif) that installs ATP for KDE.

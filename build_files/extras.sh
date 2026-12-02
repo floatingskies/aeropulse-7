@@ -5,27 +5,27 @@ set -euox pipefail
 
 cd /tmp
 
-git clone --depth 1 https://gitgud.io/atmk/libaero-qt.git
+clone --depth 1 https://gitgud.io/atmk/libaero-qt.git
 cd libaero-qt
 build-and-install
 cd /tmp
 
-git clone --depth 1 https://gitgud.io/atmk/kitemviews.git
+clone --depth 1 https://gitgud.io/atmk/kitemviews.git
 cd kitemviews
 build-and-install
 cd /tmp
 
-git clone --depth 1 https://gitgud.io/atmk/gwenview-aero.git
+clone --depth 1 https://gitgud.io/atmk/gwenview-aero.git
 cd gwenview-aero
 build-and-install
 cd /tmp
 
-git clone --depth 1 https://gitgud.io/atmk/dolphin-aero.git
+clone --depth 1 https://gitgud.io/atmk/dolphin-aero.git
 cd dolphin-aero
 build-and-install
 cd /tmp
 
-git clone --depth 1 https://gitgud.io/wackyideas/linver.git
+clone --depth 1 https://gitgud.io/wackyideas/linver.git
 mkdir -p linver/build
 cd linver/build
 qmake6 ../linver.pro
@@ -33,22 +33,22 @@ make
 make install
 cd /tmp
 
-git clone --depth 1 https://github.com/actuallyaridan/linux-taskmgr.git
+clone --depth 1 https://github.com/actuallyaridan/linux-taskmgr.git
 cd linux-taskmgr
 build-and-install
 cd /tmp 
 
-git clone --depth 1 https://gitgud.io/aeroshell/aeroshell-gadgets.git
+clone --depth 1 https://gitgud.io/aeroshell/aeroshell-gadgets.git
 cd aeroshell-gadgets
 build-and-install
 cd /tmp
 
-git clone --depth 1 https://github.com/actuallyaridan/linux-explorer.git
+clone --depth 1 https://github.com/actuallyaridan/linux-explorer.git
 cd linux-explorer
 build-and-install
 cd /tmp
 
-git clone --depth 1 https://gitgud.io/Gamer95875/Windows-7-Better.git
+clone --depth 1 https://gitgud.io/Gamer95875/Windows-7-Better.git
 mv Windows-7-Better /usr/share/themes
 
 

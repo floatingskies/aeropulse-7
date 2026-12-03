@@ -82,6 +82,11 @@ sed -i '/target_link_libraries(app-store/i target_include_directories(app-store 
 # includes right after, so the missing line just goes away.
 sed -i '/kitemviews\/extras\/enhanceditemlistview.h/d' src/pages/installed.h
 build-and-install
+# The flatpak branch declares no install() rules, so its configure step installs
+# nothing and the binary would be left behind with /tmp. The QML is compiled
+# into the executable through the qrc target, so the binary is what the
+# app-store.desktop entry needs on PATH.
+install -Dm755 build/bin/app-store /usr/bin/app-store
 cd /tmp
 
 # Flathub is the store's only source, so ship the remote: the first launch has
